@@ -45,7 +45,18 @@ export default function App() {
   const [lastOrder, setLastOrder] = useState<SavedOrder | null>(() => {
     try {
       const raw = localStorage.getItem(ORDER_STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as SavedOrder) : null;
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as SavedOrder;
+      if (
+        parsed &&
+        typeof parsed.orderRef === 'string' &&
+        Array.isArray(parsed.items) &&
+        typeof parsed.total === 'number'
+      ) {
+        return parsed;
+      }
+      localStorage.removeItem(ORDER_STORAGE_KEY);
+      return null;
     } catch {
       return null;
     }
@@ -54,7 +65,9 @@ export default function App() {
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
       const raw = localStorage.getItem(CART_STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as CartItem[]) : [];
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as CartItem[]) : [];
     } catch {
       return [];
     }

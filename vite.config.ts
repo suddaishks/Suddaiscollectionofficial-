@@ -4,10 +4,10 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-export default defineConfig(() => {
+export default defineConfig(({command}) => {
   return {
-    // Use relative asset paths so builds work on both GitHub Pages subpaths and root domains.
-    base: './',
+    // Keep '/' in dev so preview loads modules reliably; emit './' in build for GitHub Pages.
+    base: command === 'build' ? './' : '/',
     plugins: [
       react(),
       tailwindcss(),
