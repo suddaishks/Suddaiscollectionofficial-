@@ -11,9 +11,17 @@ export default defineConfig(({command}) => {
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Strip the root github.io fallback redirect from compiled dist/docs HTML
+      {
+        name: 'strip-gh-pages-redirect',
+        apply: 'build',
+        transformIndexHtml(html: string): string {
+          return html.replace(/<script\s+data-gh-pages-redirect>[\s\S]*?<\/script>\s*/i, '');
+        },
+      },
+      // Copies src/assets into dist/ so relative URLs like "./src/assets/images/..."
+      // resolve in production builds, and mirrors dist/ into docs/ for GitHub Pages
+      // "Deploy from a branch" (works for both / (root) and /docs without GitHub Actions).
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
@@ -26,6 +34,12 @@ export default defineConfig(({command}) => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+          const docsDir = path.resolve(__dirname, 'docs');
+          if (fs.existsSync(distDir)) {
+            fs.rmSync(docsDir, {recursive: true, force: true});
+            fs.cpSync(distDir, docsDir, {recursive: true, force: true});
+            fs.writeFileSync(path.resolve(docsDir, '.nojekyll'), '');
           }
         },
       },
