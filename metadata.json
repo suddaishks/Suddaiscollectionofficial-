@@ -1,0 +1,6 @@
+{
+  "name": "Sudesh Collection",
+  "description": "Sudesh Collection online storefront with product showcases, custom branding, and quick promotional offer management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
