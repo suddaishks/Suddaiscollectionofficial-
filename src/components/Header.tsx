@@ -60,16 +60,16 @@ export function Header({
 
   return (
     <div className="sticky top-0 z-40 w-full">
-      {/* Slim Dismissible Announcement Bar */}
+      {/* Slim Dismissible Gold Announcement Bar */}
       {bannerVisible && (
-        <div className="flex h-8 w-full items-center justify-between bg-[var(--color-obsidian)] px-3 text-[11px] font-medium tracking-wide text-[#f2ede4] sm:px-6">
-          <div className="min-w-0 flex-1 truncate text-center">
+        <div className="bg-gold-shimmer-bar flex h-8 w-full items-center justify-between px-3 text-[11px] font-semibold tracking-wide text-white sm:px-6">
+          <div className="min-w-0 flex-1 truncate text-center drop-shadow-[0_1px_1px_rgba(43,33,19,0.28)]">
             {ACTIVE_OFFERS.announcementText}
           </div>
           <button
             type="button"
             onClick={() => setBannerVisible(false)}
-            className="ml-2 shrink-0 text-[#c9c3b8] transition-colors hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-[var(--color-gold-light)]"
+            className="ml-2 shrink-0 text-white/90 transition-colors hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-white"
             aria-label="Dismiss announcement"
           >
             <X className="h-3.5 w-3.5" />
@@ -77,8 +77,8 @@ export function Header({
         </div>
       )}
 
-      {/* Responsive Top Bar — fits cleanly on 320px phones through wide desktops */}
-      <header className="w-full border-b border-[var(--color-hairline)] bg-[var(--color-alabaster)]/95 backdrop-blur-md">
+      {/* Responsive White & Gold Top Bar */}
+      <header className="w-full border-b border-[var(--color-hairline)] bg-white/95 shadow-[0_2px_18px_rgba(153,112,20,0.08)] backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-4 sm:px-6 lg:gap-8 lg:px-8">
           {/* Zone 1: Brand Crest + Flexible Wordmark */}
           <button
@@ -90,9 +90,9 @@ export function Header({
               src={STORE_ASSETS.logo}
               alt={`${STORE_CONFIG.brandName} crest`}
               referrerPolicy="no-referrer"
-              className="h-8 w-8 shrink-0 rounded-full border border-[var(--color-hairline)] bg-white object-cover sm:h-9 sm:w-9"
+              className="h-8 w-8 shrink-0 rounded-full border border-[var(--color-gold-light)] bg-white object-cover shadow-[0_2px_8px_rgba(184,139,30,0.22)] sm:h-9 sm:w-9"
             />
-            <span className="truncate font-display text-[18px] font-bold tracking-[0.03em] text-[var(--color-obsidian)] sm:text-[21px] md:text-[22px]">
+            <span className="truncate font-display text-[18px] font-bold tracking-[0.03em] text-[var(--color-gold-deep)] sm:text-[21px] md:text-[23px]">
               Suddais Collection
             </span>
           </button>
@@ -126,18 +126,18 @@ export function Header({
             <button
               type="button"
               onClick={onOpenCart}
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-[var(--color-obsidian)] px-2.5 text-xs font-semibold tracking-wide text-white whitespace-nowrap transition-colors duration-150 hover:bg-[#2c2a27] sm:h-10 sm:gap-2 sm:px-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brass)]"
+              className="bg-gold-gradient inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold tracking-wide text-white whitespace-nowrap shadow-[0_3px_12px_rgba(143,104,18,0.28)] transition-opacity duration-150 sm:h-10 sm:gap-2 sm:px-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brass)]"
               aria-label={`Open shopping bag with ${cartCount} items`}
             >
               <ShoppingBag className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">Bag</span>
-              <span className="tabular-nums text-[var(--color-gold-light)]">({cartCount})</span>
+              <span className="tabular-nums text-[#fff6dc]">({cartCount})</span>
             </button>
 
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[var(--color-hairline)] bg-white text-[var(--color-obsidian)] transition-colors hover:bg-[var(--color-stone-bg)] md:hidden"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[var(--color-hairline)] bg-white text-[var(--color-gold-deep)] transition-colors hover:bg-[var(--color-stone-bg)] md:hidden"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
             >
@@ -149,7 +149,7 @@ export function Header({
         {/* Full-Width Responsive Mobile Navigation Drawer */}
         {mobileMenuOpen && (
           <nav
-            className="w-full max-h-[80vh] overflow-y-auto border-t border-[var(--color-hairline)] bg-[var(--color-alabaster)] px-4 py-4 shadow-lg md:hidden animate-fade-in"
+            className="w-full max-h-[80vh] overflow-y-auto border-t border-[var(--color-hairline)] bg-white px-4 py-4 shadow-lg md:hidden animate-fade-in"
             aria-label="Mobile navigation"
           >
             <div className="flex flex-col gap-1">
@@ -160,8 +160,8 @@ export function Header({
                   onClick={() => handleNavClick(item.action)}
                   className={`flex h-11 w-full items-center justify-between rounded-md px-3 text-left text-sm font-semibold transition-colors ${
                     item.active
-                      ? 'bg-[var(--color-obsidian)] text-white'
-                      : 'text-[var(--color-obsidian)] hover:bg-[var(--color-stone-bg)]'
+                      ? 'bg-gold-gradient text-white'
+                      : 'text-[var(--color-ink)] hover:bg-[var(--color-stone-bg)]'
                   }`}
                 >
                   <span>{item.label}</span>

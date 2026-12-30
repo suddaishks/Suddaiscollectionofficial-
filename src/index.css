@@ -5,16 +5,19 @@
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-urdu: "Noto Nastaliq Urdu", serif;
 
-  --color-obsidian: #141413;
-  --color-charcoal: #1e1d1b;
-  --color-alabaster: #faf9f6;
-  --color-stone-bg: #f3f0ea;
-  --color-hairline: #e4ded2;
-  --color-ink: #1f1e1c;
-  --color-ink-muted: #5d5952;
-  --color-brass: #967018;
-  --color-brass-hover: #7c5c12;
+  /* White & Luxury Gold Theme Tokens */
+  --color-obsidian: #2b2113;
+  --color-charcoal: #3d301d;
+  --color-alabaster: #fdfbf6;
+  --color-stone-bg: #f8f2e4;
+  --color-hairline: #e7d8b4;
+  --color-ink: #2b2113;
+  --color-ink-muted: #6c5b3e;
+  --color-brass: #997014;
+  --color-brass-hover: #7d5a0e;
+  --color-gold-deep: #8c6611;
   --color-gold-light: #d4af37;
+  --color-gold-soft: #f5ebd1;
   --color-whatsapp: #1f8a4c;
   --color-whatsapp-hover: #18703d;
 }
@@ -39,6 +42,22 @@
   h1, h2, .font-display {
     font-family: var(--font-display);
   }
+}
+
+.bg-gold-gradient {
+  background: linear-gradient(135deg, #8f6812 0%, #c09326 52%, #946c13 100%);
+}
+
+.bg-gold-gradient:hover {
+  background: linear-gradient(135deg, #7c590e 0%, #ab811f 52%, #825e10 100%);
+}
+
+.bg-gold-shimmer-bar {
+  background: linear-gradient(90deg, #8a6411 0%, #c59829 35%, #d4af37 50%, #c59829 65%, #8a6411 100%);
+}
+
+.shadow-gold {
+  box-shadow: 0 10px 30px -10px rgba(153, 112, 20, 0.22);
 }
 
 .font-urdu {

@@ -32,13 +32,16 @@ export function OrderConfirmationView({
         </div>
 
         <p className="mt-5 text-xs font-semibold tracking-[0.08em] text-[var(--color-brass)] uppercase tabular-nums">
-          Order {order.orderRef} Prepared
+          Order {order.orderRef} Sent to WhatsApp
         </p>
         <h1 className="mt-1 font-display text-3xl font-semibold text-[var(--color-obsidian)] sm:text-4xl">
-          Thank you, {order.customerName}
+          Thank you{order.customerName && order.customerName !== 'Valued Customer' ? `, ${order.customerName}` : ''}!
         </h1>
-        <p className="mt-3 text-sm leading-relaxed text-[var(--color-ink-muted)]">
-          Your order summary for {STORE_CONFIG.brandName} is ready. Tap the button below to send this order directly to our WhatsApp for confirmation and dispatch.
+        <p className="mt-2 font-urdu text-base text-[var(--color-brass)]" dir="rtl">
+          شکریہ! آپ کا آرڈر واٹس ایپ پر کھل چکا ہے، براہِ کرم میسج سینڈ کر دیں۔
+        </p>
+        <p className="mt-2 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+          Your {STORE_CONFIG.brandName} order details are ready on WhatsApp. If WhatsApp did not open automatically, tap the button below to send it directly.
         </p>
 
         {/* Primary WhatsApp Send CTA */}
@@ -49,7 +52,7 @@ export function OrderConfirmationView({
             rel="noopener noreferrer"
             className="inline-flex h-12 flex-1 items-center justify-center gap-2 bg-[var(--color-whatsapp)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-whatsapp-hover)]"
           >
-            <span>Send Order on WhatsApp</span>
+            <span>Open WhatsApp Again</span>
             <ExternalLink className="h-4 w-4" />
           </a>
           <button
@@ -70,14 +73,22 @@ export function OrderConfirmationView({
           </div>
 
           <div className="mt-4 space-y-1 text-[var(--color-ink)]">
-            <p>
-              <span className="text-[var(--color-ink-muted)]">Phone:</span>{' '}
-              <span className="tabular-nums">{order.customerPhone}</span>
-            </p>
-            <p>
-              <span className="text-[var(--color-ink-muted)]">Address:</span>{' '}
-              {order.customerAddress}
-            </p>
+            {order.customerPhone ? (
+              <p>
+                <span className="text-[var(--color-ink-muted)]">Phone:</span>{' '}
+                <span className="tabular-nums">{order.customerPhone}</span>
+              </p>
+            ) : null}
+            {order.customerAddress ? (
+              <p>
+                <span className="text-[var(--color-ink-muted)]">Address:</span>{' '}
+                {order.customerAddress}
+              </p>
+            ) : (
+              <p className="text-xs text-[var(--color-ink-muted)]">
+                Please share your name, mobile number, and delivery address inside the WhatsApp chat to confirm dispatch.
+              </p>
+            )}
           </div>
 
           <ul className="mt-5 divide-y divide-[var(--color-hairline)] border-t border-[var(--color-hairline)]">
@@ -125,7 +136,7 @@ export function OrderConfirmationView({
         <button
           type="button"
           onClick={onContinueShopping}
-          className="mt-8 h-11 w-full bg-[var(--color-obsidian)] text-xs font-semibold tracking-wide text-white uppercase transition-colors hover:bg-[var(--color-brass)]"
+          className="bg-gold-gradient mt-8 h-11 w-full text-xs font-semibold tracking-wide text-white uppercase shadow-[0_4px_14px_rgba(143,104,18,0.22)] transition-opacity hover:opacity-95"
         >
           Continue Shopping
         </button>

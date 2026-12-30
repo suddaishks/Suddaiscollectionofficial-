@@ -42,6 +42,8 @@ export interface Product {
   isInteractiveDeal?: boolean;
   desc: string;
   sizes?: ProductSize[];
+  singleVolumeLabel?: string;
+  selectableFragrances?: string[];
   notes?: FragranceNotes;
   dealIncludes?: string[];
   howItWorks?: string[];

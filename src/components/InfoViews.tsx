@@ -10,7 +10,7 @@ export function AboutView({ onExploreShop }: AboutViewProps) {
     <section className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8 animate-fade-in">
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-5">
-          <div className="aspect-square overflow-hidden border border-[var(--color-hairline)] bg-[#141413]">
+          <div className="aspect-square overflow-hidden border border-[var(--color-gold-light)]/70 bg-[var(--color-stone-bg)] shadow-gold">
             <img
               src={STORE_ASSETS.ceoSignatureMarble}
               alt="Suddais Collection C.E.O Signature Extrait de Parfum and luxury gift box"
@@ -67,7 +67,7 @@ export function AboutView({ onExploreShop }: AboutViewProps) {
           <button
             type="button"
             onClick={onExploreShop}
-            className="mt-6 h-11 bg-[var(--color-obsidian)] px-6 text-xs font-semibold tracking-wide text-white uppercase transition-colors hover:bg-[var(--color-brass)]"
+            className="bg-gold-gradient mt-6 h-11 px-6 text-xs font-semibold tracking-wide text-white uppercase shadow-[0_4px_14px_rgba(143,104,18,0.24)] transition-opacity hover:opacity-95"
           >
             Explore the Collection
           </button>

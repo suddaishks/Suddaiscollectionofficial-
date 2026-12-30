@@ -1,27 +1,32 @@
 import { ArrowLeft, Check, Gift, MessageCircle, Minus, Plus, ShoppingBag } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { formatPKR, getCategoryLabel, getEligibleDealPerfumes, PRODUCTS, STORE_CONFIG } from '../data/products';
-import { DealSelectionItem, Product } from '../types';
+import { CartItem, CustomerDetails, DealSelectionItem, Product, SavedOrder } from '../types';
 import { ProductCard } from './ProductCard';
 import { ProductVisual } from './ProductVisual';
 
 interface ProductDetailViewProps {
   product: Product;
+  customer: CustomerDetails;
   onBack: () => void;
   onOpenDetail: (product: Product) => void;
   onAddRegular: (product: Product, size: string, price: number, qty: number, buyNow?: boolean) => void;
   onAddDeal: (product: Product, selectedItems: DealSelectionItem[], buyNow?: boolean) => void;
+  onDirectOrder: (order: SavedOrder) => void;
 }
 
 export function ProductDetailView({
   product,
+  customer,
   onBack,
   onOpenDetail,
   onAddRegular,
   onAddDeal,
+  onDirectOrder,
 }: ProductDetailViewProps) {
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [selectedSizeIdx, setSelectedSizeIdx] = useState(0);
+  const [selectedFragranceIdx, setSelectedFragranceIdx] = useState(0);
   const [qty, setQty] = useState(1);
 
   // Interactive Three Perfume Premium Deal Builder state (default: featured trio)
@@ -34,6 +39,7 @@ export function ProductDetailView({
   useEffect(() => {
     setSelectedImageIdx(0);
     setSelectedSizeIdx(0);
+    setSelectedFragranceIdx(0);
     setQty(1);
     setDealPerfume1('102');
     setDealPerfume2('201');
@@ -41,6 +47,11 @@ export function ProductDetailView({
     setCustomDealNote('');
     setDealError('');
   }, [product.id]);
+
+  const hasFragrances = Boolean(product.selectableFragrances && product.selectableFragrances.length > 0);
+  const activeFragrance = hasFragrances
+    ? product.selectableFragrances![selectedFragranceIdx]
+    : undefined;
 
   const hasSizes = Boolean(product.sizes && product.sizes.length > 0);
   const activeSize = hasSizes ? product.sizes![selectedSizeIdx] : undefined;
@@ -90,8 +101,129 @@ export function ProductDetailView({
       return;
     }
 
+    if (hasFragrances && activeFragrance) {
+      onAddRegular(
+        product,
+        `${product.singleVolumeLabel ?? '15 ML'} — ${activeFragrance}`,
+        activePrice,
+        qty,
+        buyNow
+      );
+      return;
+    }
+
     onAddRegular(product, activeSize?.size ?? 'Standard', activePrice, qty, buyNow);
   };
+
+  const buildDirectOrder = (): SavedOrder | null => {
+    const cleanName = customer.name.trim();
+    const cleanPhone = customer.phone.trim();
+    const cleanAddress = customer.address.trim();
+
+    let orderItem: CartItem;
+    let itemSubtotal = 0;
+
+    if (product.isInteractiveDeal) {
+      const p1 = eligiblePerfumes.find((p) => String(p.id) === dealPerfume1);
+      const p2 = eligiblePerfumes.find((p) => String(p.id) === dealPerfume2);
+      const p3 = eligiblePerfumes.find((p) => String(p.id) === dealPerfume3);
+      if (!p1 || !p2 || !p3) return null;
+      const dealItems: DealSelectionItem[] = [
+        { name: p1.name, size: '30 ML' },
+        { name: p2.name, size: '30 ML' },
+        { name: p3.name, size: '30 ML' },
+      ];
+      if (customDealNote.trim()) {
+        dealItems.push({
+          name: `Custom Request: ${customDealNote.trim()}`,
+          size: 'Note',
+        });
+      }
+      const dealPrice = product.onlinePrice ?? product.price ?? 4444;
+      itemSubtotal = dealPrice;
+      orderItem = {
+        cartItemId: `direct-deal-${product.id}`,
+        productId: product.id,
+        name: product.name,
+        size: '3 × 30 ML Bundle',
+        price: dealPrice,
+        img: product.images[0],
+        bottleTone: product.bottleTone,
+        silhouette: product.silhouette,
+        qty: 1,
+        isDeal: true,
+        dealItems,
+      };
+    } else {
+      const chosenSize =
+        hasFragrances && activeFragrance
+          ? `${product.singleVolumeLabel ?? '15 ML'} — ${activeFragrance}`
+          : activeSize?.size ?? 'Standard';
+      itemSubtotal = activePrice * qty;
+      orderItem = {
+        cartItemId: `direct-${product.id}-${chosenSize}`,
+        productId: product.id,
+        name: product.name,
+        size: chosenSize,
+        price: activePrice,
+        img: product.images[0],
+        isAttarTemplate: product.isAttarTemplate,
+        attarLabel: product.attarLabel,
+        bottleTone: product.bottleTone,
+        silhouette: product.silhouette,
+        qty,
+      };
+    }
+
+    const deliveryFee =
+      itemSubtotal >= STORE_CONFIG.freeShippingThreshold ? 0 : STORE_CONFIG.standardDeliveryFee;
+    const total = itemSubtotal + deliveryFee;
+    const refSeed = (product.id * 97 + itemSubtotal + qty * 13) % 8999;
+    const orderRef = `SC-${refSeed + 1000}`;
+
+    let msg = `NEW DIRECT ORDER (${orderRef}) - SUDDAIS COLLECTION\n\n`;
+    if (cleanName) msg += `Customer Name: ${cleanName}\n`;
+    if (cleanPhone) msg += `Phone Number: ${cleanPhone}\n`;
+    if (cleanAddress) msg += `Delivery Address: ${cleanAddress}\n`;
+    if (cleanName || cleanPhone || cleanAddress) msg += '\n';
+
+    msg += `Order Details:\n`;
+    if (orderItem.isDeal && orderItem.dealItems) {
+      msg += `1. ${orderItem.name} (Qty: 1) - ${formatPKR(itemSubtotal)}\n`;
+      orderItem.dealItems.forEach((di) => {
+        msg += `   - ${di.name} (${di.size})\n`;
+      });
+    } else {
+      msg += `1. ${orderItem.name} (${orderItem.size}) x ${orderItem.qty} = ${formatPKR(itemSubtotal)}\n`;
+    }
+
+    msg += `\nSubtotal: ${formatPKR(itemSubtotal)}\n`;
+    msg += `Delivery: ${deliveryFee === 0 ? 'FREE SHIPPING' : formatPKR(deliveryFee)}\n`;
+    msg += `Total Payable: ${formatPKR(total)}\n`;
+    if (!cleanName || !cleanPhone || !cleanAddress) {
+      msg += `\n(Please share your Name, Mobile Number & Delivery Address in reply to confirm.)\n`;
+    }
+    msg += `\nPlease confirm my order. Thank you!`;
+
+    return {
+      orderRef,
+      customerName: cleanName || 'Valued Customer',
+      customerPhone: cleanPhone,
+      customerAddress: cleanAddress,
+      items: [orderItem],
+      subtotal: itemSubtotal,
+      deliveryFee,
+      total,
+      whatsappUrl: `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`,
+      whatsappMessage: msg,
+      createdAt: new Date().toLocaleString('en-PK', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }),
+    };
+  };
+
+  const directOrder = buildDirectOrder();
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 animate-fade-in">
@@ -202,8 +334,40 @@ export function ProductDetailView({
             {product.desc}
           </p>
 
+          {/* Fixed-Volume Fragrance Name Selector (e.g. 15 ML Rs. 1,000) */}
+          {!product.isInteractiveDeal && hasFragrances && (
+            <div className="mt-6 border border-[var(--color-brass)]/40 bg-[#f8f5ee] p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label
+                  htmlFor={`detail-fragrance-${product.id}`}
+                  className="text-xs font-semibold tracking-wide text-[var(--color-obsidian)] uppercase"
+                >
+                  Select Perfume ({product.singleVolumeLabel ?? '15 ML'})
+                </label>
+                <span className="text-xs font-semibold text-[var(--color-brass)] tabular-nums">
+                  {product.singleVolumeLabel ?? '15 ML'} Only · {formatPKR(activePrice)}
+                </span>
+              </div>
+              <select
+                id={`detail-fragrance-${product.id}`}
+                value={selectedFragranceIdx}
+                onChange={(e) => setSelectedFragranceIdx(Number(e.target.value))}
+                className="mt-2.5 h-11 w-full border border-[var(--color-hairline)] bg-white px-3 text-sm font-medium text-[var(--color-ink)] outline-none focus:border-[var(--color-brass)]"
+              >
+                {product.selectableFragrances!.map((scent, idx) => (
+                  <option key={scent} value={idx}>
+                    {scent} — {product.singleVolumeLabel ?? '15 ML'} ({formatPKR(activePrice)})
+                  </option>
+                ))}
+              </select>
+              <p className="mt-2 text-xs text-[var(--color-ink-muted)]">
+                Every perfume listed above is available in this same {product.singleVolumeLabel ?? '15 ML'} bottle for {formatPKR(activePrice)}.
+              </p>
+            </div>
+          )}
+
           {/* Standard Variant Selector */}
-          {!product.isInteractiveDeal && hasSizes && (
+          {!product.isInteractiveDeal && !hasFragrances && hasSizes && (
             <div className="mt-6">
               <p className="mb-2.5 text-xs font-semibold tracking-wide text-[var(--color-obsidian)] uppercase">
                 Select Size
@@ -214,16 +378,16 @@ export function ProductDetailView({
                     key={variant.size}
                     type="button"
                     onClick={() => setSelectedSizeIdx(idx)}
-                    className={`flex flex-col items-center justify-center border px-3 py-2.5 text-center transition-colors ${
+                    className={`flex flex-col items-center justify-center border px-3 py-2.5 text-center transition-all ${
                       selectedSizeIdx === idx
-                        ? 'border-[var(--color-obsidian)] bg-[var(--color-obsidian)] text-white'
-                        : 'border-[var(--color-hairline)] bg-white text-[var(--color-ink)] hover:border-[var(--color-obsidian)]'
+                        ? 'bg-gold-gradient border-[var(--color-gold-deep)] text-white shadow-[0_3px_10px_rgba(143,104,18,0.22)]'
+                        : 'border-[var(--color-hairline)] bg-white text-[var(--color-ink)] hover:border-[var(--color-gold-light)]'
                     }`}
                   >
                     <span className="text-xs font-semibold">{variant.size}</span>
                     <span
                       className={`mt-0.5 text-[11px] tabular-nums ${
-                        selectedSizeIdx === idx ? 'text-[#e2d8c3]' : 'text-[var(--color-ink-muted)]'
+                        selectedSizeIdx === idx ? 'text-[#fff3cf]' : 'text-[var(--color-ink-muted)]'
                       }`}
                     >
                       {formatPKR(variant.price)}
@@ -398,27 +562,41 @@ export function ProductDetailView({
                 )}
 
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  <button
-                    type="button"
-                    onClick={() => handleAddAction(true)}
-                    className="inline-flex h-12 w-full items-center justify-center gap-2 bg-[var(--color-obsidian)] px-5 text-sm font-semibold tracking-wide text-white transition-colors duration-150 hover:bg-[var(--color-brass)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brass)]"
+                  <a
+                    href={directOrder?.whatsappUrl ?? '#'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => {
+                      if (!directOrder) {
+                        e.preventDefault();
+                        setDealError('Please select all three 30 ML perfumes to order this deal.');
+                        return;
+                      }
+                      setDealError('');
+                      onDirectOrder(directOrder);
+                    }}
+                    className="inline-flex h-12 w-full items-center justify-center gap-2 bg-[var(--color-whatsapp)] px-5 text-sm font-semibold tracking-wide text-white transition-colors duration-150 hover:bg-[var(--color-whatsapp-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-whatsapp)]"
                   >
+                    <MessageCircle className="h-4 w-4" />
                     <span>
                       {product.isInteractiveDeal
-                        ? `Buy Deal · ${formatPKR(product.onlinePrice ?? product.price ?? 4444)}`
+                        ? `Buy Now · ${formatPKR(product.onlinePrice ?? product.price ?? 4444)}`
                         : `Buy Now · ${formatPKR(activePrice * qty)}`}
                     </span>
-                  </button>
+                  </a>
 
                   <button
                     type="button"
                     onClick={() => handleAddAction(false)}
-                    className="inline-flex h-12 w-full items-center justify-center gap-2 border border-[var(--color-obsidian)] bg-white px-5 text-sm font-semibold tracking-wide text-[var(--color-obsidian)] transition-colors duration-150 hover:bg-[var(--color-stone-bg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brass)]"
+                    className="inline-flex h-12 w-full items-center justify-center gap-2 border-2 border-[var(--color-gold-deep)] bg-white px-5 text-sm font-semibold tracking-wide text-[var(--color-gold-deep)] transition-colors duration-150 hover:bg-[var(--color-stone-bg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brass)]"
                   >
                     <ShoppingBag className="h-4 w-4" />
                     <span>Add to Bag</span>
                   </button>
                 </div>
+                <p className="text-[11px] text-[var(--color-ink-muted)]">
+                  Tapping Buy Now opens WhatsApp immediately with your full order details ready to send.
+                </p>
               </>
             )}
           </div>

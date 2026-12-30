@@ -43,19 +43,19 @@ export function CustomImpressionSection() {
       id="custom-impression"
       className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"
     >
-      <div className="grid grid-cols-1 gap-10 border border-[var(--color-hairline)] bg-[var(--color-stone-bg)] p-6 sm:p-10 lg:grid-cols-12 lg:items-center">
+      <div className="grid grid-cols-1 gap-10 border border-[var(--color-gold-light)]/50 bg-gradient-to-br from-white via-[#fcf7eb] to-[#f4e9cf] p-6 shadow-[0_8px_30px_rgba(153,112,20,0.08)] sm:p-10 lg:grid-cols-12 lg:items-center">
         {/* Editorial Left Copy */}
         <div className="lg:col-span-5">
-          <p className="text-xs font-semibold tracking-[0.12em] text-[var(--color-brass)] uppercase">
+          <p className="text-xs font-bold tracking-[0.12em] text-[var(--color-gold-deep)] uppercase">
             Bespoke Impressions
           </p>
-          <h2 className="mt-2 font-display text-3xl font-semibold leading-tight text-[var(--color-obsidian)] sm:text-4xl text-balance">
+          <h2 className="mt-2 font-display text-3xl font-semibold leading-tight text-[var(--color-ink)] sm:text-4xl text-balance">
             Looking for a fragrance not listed here?
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-[var(--color-ink-muted)] sm:text-[15px]">
             Tell us the designer or niche perfume you love. {STORE_CONFIG.brandName} blends concentrated inspired impressions in spray bottles or pure non-alcoholic attar oils tailored to your preference.
           </p>
-          <p className="mt-5 font-urdu text-lg text-[var(--color-obsidian)]" dir="rtl">
+          <p className="mt-5 font-urdu text-lg text-[var(--color-gold-deep)]" dir="rtl">
             {STORE_CONFIG.urduTagline}
           </p>
         </div>
@@ -177,7 +177,7 @@ export function CustomImpressionSection() {
 
               <button
                 type="submit"
-                className="h-11 w-full bg-[var(--color-obsidian)] text-xs font-semibold tracking-wide text-white uppercase transition-colors hover:bg-[var(--color-brass)]"
+                className="bg-gold-gradient h-11 w-full text-xs font-semibold tracking-wide text-white uppercase shadow-[0_4px_14px_rgba(143,104,18,0.22)] transition-opacity hover:opacity-95"
               >
                 Prepare Custom Request
               </button>

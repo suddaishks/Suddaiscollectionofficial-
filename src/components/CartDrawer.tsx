@@ -36,33 +36,20 @@ export function CartDrawer({
   const deliveryFee = items.length === 0 || qualifiesForFreeShipping ? 0 : STORE_CONFIG.standardDeliveryFee;
   const total = subtotal + deliveryFee;
 
-  const handleSubmitOrder = (e: FormEvent) => {
-    e.preventDefault();
-    if (items.length === 0) {
-      setError('Add at least one item to your bag before placing an order.');
-      return;
-    }
+  const trimmedName = customer.name.trim();
+  const trimmedPhone = customer.phone.trim();
+  const trimmedAddress = customer.address.trim();
+  const isFormValid =
+    items.length > 0 &&
+    Boolean(trimmedName) &&
+    trimmedPhone.length === 11 &&
+    Boolean(trimmedAddress);
 
-    const name = customer.name.trim();
-    const phone = customer.phone.trim();
-    const address = customer.address.trim();
-
-    if (!name || !phone || !address) {
-      setError('Please enter your full name, 11-digit mobile number, and complete delivery address.');
-      return;
-    }
-    if (phone.length !== 11) {
-      setError('Mobile number must be exactly 11 digits (e.g. 03182187575).');
-      return;
-    }
-
-    setError('');
-
-    const orderRef = `SC-${Math.floor(1000 + Math.random() * 9000)}`;
+  const buildOrderPayload = (orderRef: string): SavedOrder => {
     let msg = `NEW ORDER (${orderRef}) - SUDDAIS COLLECTION\n\n`;
-    msg += `Customer Name: ${name}\n`;
-    msg += `Phone Number: ${phone}\n`;
-    msg += `Delivery Address: ${address}\n\n`;
+    msg += `Customer Name: ${trimmedName}\n`;
+    msg += `Phone Number: ${trimmedPhone}\n`;
+    msg += `Delivery Address: ${trimmedAddress}\n\n`;
     msg += `Order Details:\n`;
 
     items.forEach((item, idx) => {
@@ -84,25 +71,53 @@ export function CartDrawer({
     msg += `Delivery: ${deliveryFee === 0 ? 'FREE SHIPPING' : formatPKR(deliveryFee)}\n`;
     msg += `Total Payable: ${formatPKR(total)}\n\nPlease confirm my order. Thank you!`;
 
-    const whatsappUrl = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`;
-
-    onCompleteOrder({
+    return {
       orderRef,
-      customerName: name,
-      customerPhone: phone,
-      customerAddress: address,
+      customerName: trimmedName,
+      customerPhone: trimmedPhone,
+      customerAddress: trimmedAddress,
       items: [...items],
       subtotal,
       deliveryFee,
       total,
-      whatsappUrl,
+      whatsappUrl: `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`,
       whatsappMessage: msg,
       createdAt: new Date().toLocaleString('en-PK', {
         dateStyle: 'medium',
         timeStyle: 'short',
       }),
-    });
+    };
   };
+
+  const handleValidateError = () => {
+    if (items.length === 0) {
+      setError('Add at least one item to your bag before placing an order.');
+      return;
+    }
+    if (!trimmedName || !trimmedPhone || !trimmedAddress) {
+      setError('Please enter your full name, 11-digit mobile number, and complete delivery address.');
+      return;
+    }
+    if (trimmedPhone.length !== 11) {
+      setError('Mobile number must be exactly 11 digits (e.g. 03182187575).');
+      return;
+    }
+  };
+
+  const handleSubmitOrder = (e: FormEvent) => {
+    e.preventDefault();
+    if (!isFormValid) {
+      handleValidateError();
+      return;
+    }
+    setError('');
+    const ref = `SC-${Math.floor(1000 + Math.random() * 9000)}`;
+    const payload = buildOrderPayload(ref);
+    onCompleteOrder(payload);
+  };
+
+  const previewRef = 'SC-' + String(((subtotal + items.length * 137) % 8999) + 1000);
+  const directWhatsappUrl = isFormValid ? buildOrderPayload(previewRef).whatsappUrl : '';
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Shopping Bag">
@@ -339,13 +354,29 @@ export function CartDrawer({
               </div>
             </dl>
 
-            <button
-              type="submit"
-              form="checkout-form"
-              className="mt-4 h-12 w-full bg-[var(--color-whatsapp)] text-sm font-semibold tracking-wide text-white transition-colors hover:bg-[var(--color-whatsapp-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-whatsapp)]"
-            >
-              Confirm Order on WhatsApp
-            </button>
+            {isFormValid ? (
+              <a
+                href={directWhatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  setError('');
+                  const payload = buildOrderPayload(previewRef);
+                  onCompleteOrder(payload);
+                }}
+                className="mt-4 inline-flex h-12 w-full items-center justify-center bg-[var(--color-whatsapp)] text-sm font-semibold tracking-wide text-white transition-colors hover:bg-[var(--color-whatsapp-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-whatsapp)]"
+              >
+                Confirm Order on WhatsApp
+              </a>
+            ) : (
+              <button
+                type="submit"
+                form="checkout-form"
+                className="mt-4 h-12 w-full bg-[var(--color-whatsapp)] text-sm font-semibold tracking-wide text-white transition-colors hover:bg-[var(--color-whatsapp-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-whatsapp)]"
+              >
+                Confirm Order on WhatsApp
+              </button>
+            )}
           </div>
         )}
       </aside>

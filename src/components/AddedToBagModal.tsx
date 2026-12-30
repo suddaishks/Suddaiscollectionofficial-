@@ -45,7 +45,7 @@ export function AddedToBagModal({
         aria-label="Close popup"
       />
 
-      <div className="relative z-10 w-full max-w-md border border-[var(--color-hairline)] bg-[var(--color-alabaster)] p-5 shadow-2xl sm:p-6 animate-fade-in">
+      <div className="relative z-10 w-full max-w-md border border-[var(--color-gold-light)] bg-white p-5 shadow-[0_20px_50px_rgba(140,102,17,0.22)] sm:p-6 animate-fade-in">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2 text-[var(--color-whatsapp)]">
             <CheckCircle2 className="h-5 w-5 shrink-0" />
@@ -122,7 +122,7 @@ export function AddedToBagModal({
           <button
             type="button"
             onClick={onCheckout}
-            className="inline-flex h-11 items-center justify-center gap-1.5 bg-[var(--color-obsidian)] px-4 text-xs font-semibold tracking-wide text-white uppercase transition-colors hover:bg-[var(--color-brass)]"
+            className="bg-gold-gradient inline-flex h-11 items-center justify-center gap-1.5 px-4 text-xs font-semibold tracking-wide text-white uppercase shadow-[0_4px_12px_rgba(143,104,18,0.24)] transition-opacity hover:opacity-95"
           >
             <span>Buy Now</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -130,7 +130,7 @@ export function AddedToBagModal({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-11 items-center justify-center border border-[var(--color-hairline)] bg-white px-4 text-xs font-semibold tracking-wide text-[var(--color-obsidian)] uppercase transition-colors hover:border-[var(--color-obsidian)]"
+            className="inline-flex h-11 items-center justify-center border border-[var(--color-gold-deep)] bg-white px-4 text-xs font-semibold tracking-wide text-[var(--color-gold-deep)] uppercase transition-colors hover:bg-[var(--color-stone-bg)]"
           >
             Add More Items
           </button>
@@ -181,7 +181,7 @@ export function AddedToBagModal({
                     <button
                       type="button"
                       onClick={() => onQuickAdd(item)}
-                      className="mt-2 inline-flex h-7 w-full items-center justify-center gap-1 border border-[var(--color-hairline)] bg-[var(--color-stone-bg)] text-[11px] font-semibold text-[var(--color-obsidian)] transition-colors hover:border-[var(--color-obsidian)] hover:bg-[var(--color-obsidian)] hover:text-white"
+                      className="mt-2 inline-flex h-7 w-full items-center justify-center gap-1 border border-[var(--color-hairline)] bg-[var(--color-stone-bg)] text-[11px] font-semibold text-[var(--color-gold-deep)] transition-colors hover:border-[var(--color-gold-deep)] hover:bg-[var(--color-gold-deep)] hover:text-white"
                     >
                       <Plus className="h-3 w-3" />
                       <span>Add</span>
