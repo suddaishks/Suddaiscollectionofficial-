@@ -1,4 +1,4 @@
-import { CategoryId, Product } from '../types';
+import { CategoryId, Product, SelectableFragranceOption } from '../types';
 
 export const STORE_CONFIG = {
   brandName: 'Suddais Collection',
@@ -146,6 +146,41 @@ const ALL_SELECTABLE_FRAGRANCES: string[] = [
   'Amouage Purpose',
 ];
 
+const REFILLER_FRAGRANCE_OPTIONS: SelectableFragranceOption[] = [
+  { name: 'Empty Refiller Only', extraPrice: 0 },
+  { name: 'Janaan Sport', extraPrice: 300 },
+  { name: 'Talib — Signature Perfume', extraPrice: 500 },
+  { name: '9 PM Rebel', extraPrice: 350 },
+  { name: 'Office For Men', extraPrice: 300 },
+  { name: 'Dirham', extraPrice: 250 },
+  { name: 'Kasturi', extraPrice: 350 },
+  { name: 'Red Silk — Signature Perfume', extraPrice: 450 },
+  { name: 'C.E.O — Signature by Suddais', extraPrice: 350 },
+  { name: 'Janaan J.', extraPrice: 300 },
+  { name: 'Azzaro Wanted', extraPrice: 350 },
+  { name: 'Hugo Boss', extraPrice: 300 },
+  { name: 'Royal Mirage', extraPrice: 280 },
+  { name: 'Creed Aventus', extraPrice: 400 },
+  { name: '212 Men', extraPrice: 300 },
+  { name: 'Red Tiger', extraPrice: 280 },
+  { name: 'Gucci Flora', extraPrice: 300 },
+  { name: 'Soft', extraPrice: 280 },
+  { name: 'Kulsoom', extraPrice: 300 },
+  { name: 'Fog Paradise', extraPrice: 280 },
+  { name: 'Raat Ki Rani', extraPrice: 250 },
+  { name: 'Dunhill Desire', extraPrice: 300 },
+  { name: 'Delicia', extraPrice: 320 },
+  { name: '212 Women', extraPrice: 300 },
+  { name: 'T Rose', extraPrice: 250 },
+  { name: 'Imperial Valley', extraPrice: 380 },
+  { name: 'Romantic Coffee', extraPrice: 350 },
+  { name: 'Baccarat Rouge', extraPrice: 400 },
+  { name: 'Khamrah Lattafa', extraPrice: 300 },
+  { name: 'Khamrah Qahwa', extraPrice: 320 },
+  { name: 'Oud Mood', extraPrice: 280 },
+  { name: 'Amouage Purpose', extraPrice: 400 },
+];
+
 export const PRODUCTS: Product[] = [
   /* --- DEALS --- */
   {
@@ -261,18 +296,18 @@ export const PRODUCTS: Product[] = [
     reviewCount: 29,
     images: [STORE_ASSETS.talibRefillSpray],
     imageFit: 'contain',
-    tag: '5 ML · Rs. 250',
+    tag: 'Empty Rs. 250 + 5 ML',
     price: 250,
     singleVolumeLabel: '5 ML Refiller',
-    selectableFragrances: ALL_SELECTABLE_FRAGRANCES,
+    selectableFragranceOptions: REFILLER_FRAGRANCE_OPTIONS,
     bottleTone: 'gold',
     silhouette: 'spray',
-    desc: 'Pocket-sized reusable golden 5 ML travel refiller spray for Rs. 250 only. Choose any perfume from our full collection to fill inside — refill easily anytime from a larger bottle.',
+    desc: 'Pocket-sized reusable golden 5 ML travel refiller spray for Rs. 250 (empty bottle). Order it empty in any quantity, or pick any perfume from our website and its 5 ML fragrance price is automatically added to Rs. 250.',
     dealIncludes: [
-      'Reusable 5 ML golden travel spray atomizer (Rs. 250 each)',
-      'Fill with any perfume from our full Suddais Collection',
+      'Empty 5 ML Refiller Bottle only: Rs. 250 each (increase quantity freely)',
+      'Fill with any 5 ML perfume from our collection — perfume 5 ML rate adds to Rs. 250',
       'Easy bottom-fill design — leak-free and travel ready',
-      'Select your preferred perfume name before ordering',
+      'Live total updates immediately when you choose a perfume',
     ],
   },
 
@@ -295,10 +330,10 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Our flagship house fragrance crafted with rich oriental and fresh fruity oils for 8–10 hours of lasting presence.',
     sizes: [
-      { size: '5 ML', price: 300 },
-      { size: '15 ML', price: 800 },
-      { size: '30 ML', price: 1300 },
-      { size: '50 ML', price: 2500 },
+      { size: '5 ML', price: 500 },
+      { size: '15 ML', price: 1200 },
+      { size: '30 ML', price: 3000 },
+      { size: '50 ML', price: 4500 },
     ],
     notes: {
       top: 'Bergamot, Cardamom, Saffron',
@@ -319,10 +354,10 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'An alluring luxury blend crafted for evening wear and special gatherings. Sweet amber and saffron wrapped in silky musk and warm woody notes.',
     sizes: [
-      { size: '5 ML', price: 350 },
-      { size: '15 ML', price: 900 },
-      { size: '30 ML', price: 1500 },
-      { size: '50 ML', price: 2800 },
+      { size: '5 ML', price: 450 },
+      { size: '15 ML', price: 1000 },
+      { size: '30 ML', price: 2500 },
+      { size: '50 ML', price: 3800 },
     ],
     notes: {
       top: 'Sweet Amber, Saffron & Floral',
@@ -343,6 +378,7 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Commanding Pour Homme signature Extrait de Parfum crafted for boardrooms, formal gatherings, and refined daily presence.',
     sizes: [
+      { size: '5 ML', price: 350 },
       { size: '30 ML', price: 1500 },
       { size: '50 ML', price: 2800 },
     ],
@@ -366,6 +402,7 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Crisp, clean, and composed daily office wear spray crafted for confident all-day freshness.',
     sizes: [
+      { size: '5 ML', price: 300 },
       { size: '30 ML', price: 1300 },
       { size: '50 ML', price: 2200 },
     ],
@@ -384,8 +421,9 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Warm vanilla and spiced evening fragrance with 8–10 hour longevity tailored for nights out and cool weather.',
     sizes: [
-      { size: '30 ML', price: 1800 },
-      { size: '50 ML', price: 3000 },
+      { size: '5 ML', price: 350 },
+      { size: '30 ML', price: 1700 },
+      { size: '50 ML', price: 2900 },
     ],
     notes: { top: 'Apple, Bergamot, Cinnamon', heart: 'Lavender, Orange Blossom, Violet', base: 'Vanilla, Amber, Tonka Bean, Patchouli' },
   },
@@ -423,8 +461,9 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Sophisticated oriental woody fragrance tailored with classic South Asian elegance.',
     sizes: [
-      { size: '30 ML', price: 1500 },
-      { size: '50 ML', price: 2600 },
+      { size: '5 ML', price: 300 },
+      { size: '30 ML', price: 1400 },
+      { size: '50 ML', price: 2400 },
     ],
   },
   {
@@ -439,6 +478,7 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Refined Arabic citrus and green woody spray blend offering bright everyday versatility.',
     sizes: [
+      { size: '5 ML', price: 250 },
       { size: '30 ML', price: 1200 },
       { size: '50 ML', price: 2000 },
     ],
@@ -456,8 +496,9 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Daring woody and spicy masculine fragrance with crisp cardamom and amber depth.',
     sizes: [
-      { size: '30 ML', price: 1700 },
-      { size: '50 ML', price: 2900 },
+      { size: '5 ML', price: 350 },
+      { size: '30 ML', price: 1600 },
+      { size: '50 ML', price: 2700 },
     ],
   },
   {
@@ -472,8 +513,9 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Crisp, clean, and timeless signature Extrait de Parfum suited for both office and formal wear.',
     sizes: [
-      { size: '30 ML', price: 1600 },
-      { size: '50 ML', price: 2700 },
+      { size: '5 ML', price: 300 },
+      { size: '30 ML', price: 1500 },
+      { size: '50 ML', price: 2500 },
     ],
   },
   {
@@ -489,8 +531,9 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Warm Arabian desert classic blending crisp spices, amber resin, and lasting woody elegance.',
     sizes: [
-      { size: '30 ML', price: 1400 },
-      { size: '50 ML', price: 2400 },
+      { size: '5 ML', price: 280 },
+      { size: '30 ML', price: 1300 },
+      { size: '50 ML', price: 2200 },
     ],
   },
   {
@@ -506,8 +549,9 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Iconic fruity-chypre impression blending crisp pineapple, smoky birch, and rich musk.',
     sizes: [
-      { size: '30 ML', price: 2200 },
-      { size: '50 ML', price: 3800 },
+      { size: '5 ML', price: 400 },
+      { size: '30 ML', price: 2000 },
+      { size: '50 ML', price: 3500 },
     ],
   },
   {
@@ -522,8 +566,9 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Urban, bright, and modern green-woody composition for effortless everyday presence.',
     sizes: [
-      { size: '30 ML', price: 1500 },
-      { size: '50 ML', price: 2600 },
+      { size: '5 ML', price: 300 },
+      { size: '30 ML', price: 1400 },
+      { size: '50 ML', price: 2400 },
     ],
   },
   {
@@ -538,6 +583,7 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Bold, warm, and commanding masculine scent with subtle spiced woods.',
     sizes: [
+      { size: '5 ML', price: 280 },
       { size: '30 ML', price: 1300 },
       { size: '50 ML', price: 2200 },
     ],
@@ -557,8 +603,9 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Luminous floral fragrance blooming with peony, soft rose, and delicate citrus petals.',
     sizes: [
-      { size: '30 ML', price: 1800 },
-      { size: '50 ML', price: 3100 },
+      { size: '5 ML', price: 300 },
+      { size: '30 ML', price: 1400 },
+      { size: '50 ML', price: 2400 },
     ],
   },
   {
@@ -574,8 +621,9 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Delicate, powdery floral Extrait de Parfum with soft vanilla sweetness for gentle everyday elegance.',
     sizes: [
-      { size: '30 ML', price: 1400 },
-      { size: '50 ML', price: 2400 },
+      { size: '5 ML', price: 280 },
+      { size: '30 ML', price: 1300 },
+      { size: '50 ML', price: 2200 },
     ],
   },
   {
@@ -591,6 +639,7 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Graceful orchid and floral-oriental Extrait de Parfum crafted for lasting feminine warmth.',
     sizes: [
+      { size: '5 ML', price: 300 },
       { size: '30 ML', price: 1500 },
       { size: '50 ML', price: 2600 },
     ],
@@ -607,8 +656,9 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Airy, exotic floral-fruity spray crafted for graceful daytime elegance.',
     sizes: [
-      { size: '30 ML', price: 1400 },
-      { size: '50 ML', price: 2400 },
+      { size: '5 ML', price: 280 },
+      { size: '30 ML', price: 1300 },
+      { size: '50 ML', price: 2200 },
     ],
   },
   {
@@ -623,8 +673,9 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Enchanting night-blooming jasmine spray with a deep, velvety floral sweetness.',
     sizes: [
-      { size: '30 ML', price: 1300 },
-      { size: '50 ML', price: 2200 },
+      { size: '5 ML', price: 250 },
+      { size: '30 ML', price: 1200 },
+      { size: '50 ML', price: 2000 },
     ],
   },
   {
@@ -639,8 +690,9 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Rich, alluring, and glamorous Extrait de Parfum tailored for memorable evenings.',
     sizes: [
+      { size: '5 ML', price: 300 },
       { size: '30 ML', price: 1500 },
-      { size: '50 ML', price: 2600 },
+      { size: '50 ML', price: 2500 },
     ],
   },
   {
@@ -656,8 +708,9 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Softly sweet gourmand bouquet with lingering creamy warmth and delicate florals.',
     sizes: [
-      { size: '30 ML', price: 1600 },
-      { size: '50 ML', price: 2800 },
+      { size: '5 ML', price: 320 },
+      { size: '30 ML', price: 1500 },
+      { size: '50 ML', price: 2600 },
     ],
   },
   {
@@ -672,8 +725,9 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Polished, subtle, and modern floral musk suited for everyday poise.',
     sizes: [
-      { size: '30 ML', price: 1500 },
-      { size: '50 ML', price: 2600 },
+      { size: '5 ML', price: 300 },
+      { size: '30 ML', price: 1400 },
+      { size: '50 ML', price: 2400 },
     ],
   },
   {
@@ -688,6 +742,7 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Pure, fresh, and romantic tea rose composition with dewy green undertones.',
     sizes: [
+      { size: '5 ML', price: 250 },
       { size: '30 ML', price: 1200 },
       { size: '50 ML', price: 2000 },
     ],
@@ -707,6 +762,7 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Strong and royal Extrait de Parfum combining Sicilian citrus, rich amber oud, and smooth leather with 8–10 hours longevity.',
     sizes: [
+      { size: '5 ML', price: 380 },
       { size: '30 ML', price: 1800 },
       { size: '50 ML', price: 3200 },
     ],
@@ -729,6 +785,7 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Warm cozy Extrait de Parfum blending freshly roasted coffee, dark chocolate, tiramisu, and vanilla for cold evenings.',
     sizes: [
+      { size: '5 ML', price: 350 },
       { size: '30 ML', price: 1600 },
       { size: '50 ML', price: 2800 },
     ],
@@ -751,6 +808,7 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Iconic amber-floral masterpiece combining luminous saffron, jasmine, and crisp cedar.',
     sizes: [
+      { size: '5 ML', price: 400 },
       { size: '30 ML', price: 2000 },
       { size: '50 ML', price: 3500 },
     ],
@@ -768,6 +826,7 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Warm spiced cinnamon, sweet dates, and velvety gourmand amber Extrait de Parfum.',
     sizes: [
+      { size: '5 ML', price: 300 },
       { size: '30 ML', price: 1400 },
       { size: '50 ML', price: 2300 },
     ],
@@ -785,6 +844,7 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Rich roasted Arabic coffee blended smoothly with warm cardamom, praline, and vanilla.',
     sizes: [
+      { size: '5 ML', price: 320 },
       { size: '30 ML', price: 1500 },
       { size: '50 ML', price: 2500 },
     ],
@@ -801,6 +861,7 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Smoky oriental agarwood framed by golden resinous amber and soft floral warmth. Featured alongside 9 PM Rebel and Talib Signature.',
     sizes: [
+      { size: '5 ML', price: 280 },
       { size: '30 ML', price: 1300 },
       { size: '50 ML', price: 2100 },
     ],
@@ -818,6 +879,7 @@ export const PRODUCTS: Product[] = [
     silhouette: 'spray',
     desc: 'Viral woody-mineral frankincense Extrait de Parfum inspired by Amouage Purpose. Luminous bergamot and spiced pink pepper over sacred incense, sand vetiver, saffron, and akigalawood.',
     sizes: [
+      { size: '5 ML', price: 400 },
       { size: '30 ML', price: 2000 },
       { size: '50 ML', price: 3500 },
     ],

@@ -20,6 +20,13 @@ export function ProductCard({
   const [selectedFragranceIdx, setSelectedFragranceIdx] = useState(0);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
 
+  const hasFragranceOptions = Boolean(
+    product.selectableFragranceOptions && product.selectableFragranceOptions.length > 0
+  );
+  const selectedFragranceOpt = hasFragranceOptions
+    ? product.selectableFragranceOptions![selectedFragranceIdx]
+    : undefined;
+
   const hasFragrances = Boolean(product.selectableFragrances && product.selectableFragrances.length > 0);
   const selectedFragrance = hasFragrances
     ? product.selectableFragrances![selectedFragranceIdx]
@@ -27,9 +34,13 @@ export function ProductCard({
 
   const hasSizes = Boolean(product.sizes && product.sizes.length > 0);
   const currentSizeObj = hasSizes ? product.sizes![selectedSizeIndex] : undefined;
-  const displayPrice = product.isInteractiveDeal
+  const basePrice = product.isInteractiveDeal
     ? product.onlinePrice ?? product.price ?? 0
     : currentSizeObj?.price ?? product.price ?? 0;
+  const displayPrice =
+    hasFragranceOptions && selectedFragranceOpt
+      ? (product.price ?? 0) + (selectedFragranceOpt.extraPrice ?? 0)
+      : basePrice;
 
   const hasMultipleImages = product.images.length > 1;
   const currentImage = product.images[activeImageIdx] ?? product.images[0];
@@ -37,6 +48,16 @@ export function ProductCard({
   const handlePrimaryAction = () => {
     if (product.isInteractiveDeal) {
       onOpenDetail(product);
+      return;
+    }
+    if (hasFragranceOptions && selectedFragranceOpt) {
+      const bottleCost = product.price ?? 0;
+      const perfumeCost = selectedFragranceOpt.extraPrice ?? 0;
+      const label =
+        perfumeCost === 0
+          ? `${selectedFragranceOpt.name} (${formatPKR(bottleCost)})`
+          : `${product.singleVolumeLabel ?? '5 ML Refiller'} + ${selectedFragranceOpt.name} (Bottle ${formatPKR(bottleCost)} + 5 ML ${formatPKR(perfumeCost)})`;
+      onAddToCart(product, label, displayPrice);
       return;
     }
     if (hasFragrances && selectedFragrance) {
@@ -170,6 +191,39 @@ export function ProductCard({
                 }`}
               >
                 {formatPKR(product.onlinePrice ?? product.price ?? 4444)}
+              </span>
+            </div>
+          ) : hasFragranceOptions ? (
+            <div className="flex flex-col gap-1 sm:h-9 sm:flex-row sm:items-center sm:justify-between sm:gap-2.5">
+              <label htmlFor={`frag-opt-${product.id}`} className="sr-only">
+                Select fragrance option for {product.name}
+              </label>
+              <select
+                id={`frag-opt-${product.id}`}
+                value={selectedFragranceIdx}
+                onChange={(e) => setSelectedFragranceIdx(Number(e.target.value))}
+                className={`w-full border border-[var(--color-hairline)] bg-[var(--color-alabaster)] font-medium text-[var(--color-ink)] outline-none transition-colors focus:border-[var(--color-brass)] sm:h-9 sm:w-auto sm:min-w-0 sm:flex-1 sm:px-2 sm:text-xs ${
+                  compact ? 'h-6 px-1 text-[9.5px]' : 'h-8 px-2 text-xs'
+                }`}
+              >
+                {product.selectableFragranceOptions!.map((opt, idx) => {
+                  const extra = opt.extraPrice ?? 0;
+                  const bottle = product.price ?? 0;
+                  return (
+                    <option key={opt.name} value={idx}>
+                      {extra === 0
+                        ? `${opt.name} (${formatPKR(bottle)})`
+                        : `${opt.name} (+${formatPKR(extra)} = ${formatPKR(bottle + extra)})`}
+                    </option>
+                  );
+                })}
+              </select>
+              <span
+                className={`shrink-0 font-semibold tabular-nums text-[var(--color-obsidian)] sm:text-[15px] ${
+                  compact ? 'text-[11px]' : 'text-sm'
+                }`}
+              >
+                {formatPKR(displayPrice)}
               </span>
             </div>
           ) : hasFragrances ? (

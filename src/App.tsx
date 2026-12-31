@@ -690,10 +690,16 @@ export default function App() {
         }}
         onQuickAdd={(prod) => {
           const firstSize = prod.sizes?.[0];
-          const price = firstSize?.price ?? prod.price ?? 0;
-          const sizeLabel = prod.selectableFragrances?.[0]
-            ? `${prod.singleVolumeLabel ?? '15 ML'} — ${prod.selectableFragrances[0]}`
-            : firstSize?.size ?? 'Standard';
+          const firstOpt = prod.selectableFragranceOptions?.[0];
+          const basePrice = firstSize?.price ?? prod.price ?? 0;
+          const price = firstOpt ? basePrice + (firstOpt.extraPrice ?? 0) : basePrice;
+          const sizeLabel = firstOpt
+            ? (firstOpt.extraPrice ?? 0) === 0
+              ? `${firstOpt.name} (${formatPKR(basePrice)})`
+              : `${prod.singleVolumeLabel ?? '5 ML Refiller'} + ${firstOpt.name}`
+            : prod.selectableFragrances?.[0]
+              ? `${prod.singleVolumeLabel ?? '15 ML'} — ${prod.selectableFragrances[0]}`
+              : firstSize?.size ?? 'Standard';
           handleAddRegularToCart(prod, sizeLabel, price, 1, false);
           showToast(`${prod.name} added`);
         }}

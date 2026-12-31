@@ -24,6 +24,11 @@ export interface FragranceNotes {
   base: string;
 }
 
+export interface SelectableFragranceOption {
+  name: string;
+  extraPrice?: number;
+}
+
 export interface Product {
   id: number;
   category: Exclude<CategoryId, 'all'>;
@@ -44,6 +49,7 @@ export interface Product {
   sizes?: ProductSize[];
   singleVolumeLabel?: string;
   selectableFragrances?: string[];
+  selectableFragranceOptions?: SelectableFragranceOption[];
   notes?: FragranceNotes;
   dealIncludes?: string[];
   howItWorks?: string[];

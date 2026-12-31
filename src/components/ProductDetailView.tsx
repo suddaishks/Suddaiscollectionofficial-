@@ -48,6 +48,13 @@ export function ProductDetailView({
     setDealError('');
   }, [product.id]);
 
+  const hasFragranceOptions = Boolean(
+    product.selectableFragranceOptions && product.selectableFragranceOptions.length > 0
+  );
+  const activeFragranceOpt = hasFragranceOptions
+    ? product.selectableFragranceOptions![selectedFragranceIdx]
+    : undefined;
+
   const hasFragrances = Boolean(product.selectableFragrances && product.selectableFragrances.length > 0);
   const activeFragrance = hasFragrances
     ? product.selectableFragrances![selectedFragranceIdx]
@@ -55,9 +62,13 @@ export function ProductDetailView({
 
   const hasSizes = Boolean(product.sizes && product.sizes.length > 0);
   const activeSize = hasSizes ? product.sizes![selectedSizeIdx] : undefined;
-  const activePrice = product.isInteractiveDeal
+  const baseActivePrice = product.isInteractiveDeal
     ? product.onlinePrice ?? product.price ?? 4444
     : activeSize?.price ?? product.price ?? 0;
+  const activePrice =
+    hasFragranceOptions && activeFragranceOpt
+      ? (product.price ?? 0) + (activeFragranceOpt.extraPrice ?? 0)
+      : baseActivePrice;
 
   const eligiblePerfumes = getEligibleDealPerfumes();
 
@@ -98,6 +109,17 @@ export function ProductDetailView({
         });
       }
       onAddDeal(product, selectedItems, buyNow);
+      return;
+    }
+
+    if (hasFragranceOptions && activeFragranceOpt) {
+      const bottleCost = product.price ?? 0;
+      const perfumeCost = activeFragranceOpt.extraPrice ?? 0;
+      const label =
+        perfumeCost === 0
+          ? `${activeFragranceOpt.name} (${formatPKR(bottleCost)})`
+          : `${product.singleVolumeLabel ?? '5 ML Refiller'} + ${activeFragranceOpt.name} (Bottle ${formatPKR(bottleCost)} + 5 ML ${formatPKR(perfumeCost)})`;
+      onAddRegular(product, label, activePrice, qty, buyNow);
       return;
     }
 
@@ -156,9 +178,13 @@ export function ProductDetailView({
       };
     } else {
       const chosenSize =
-        hasFragrances && activeFragrance
-          ? `${product.singleVolumeLabel ?? '15 ML'} — ${activeFragrance}`
-          : activeSize?.size ?? 'Standard';
+        hasFragranceOptions && activeFragranceOpt
+          ? (activeFragranceOpt.extraPrice ?? 0) === 0
+            ? `${activeFragranceOpt.name} (${formatPKR(product.price ?? 0)})`
+            : `${product.singleVolumeLabel ?? '5 ML Refiller'} + ${activeFragranceOpt.name} (Bottle ${formatPKR(product.price ?? 0)} + 5 ML ${formatPKR(activeFragranceOpt.extraPrice ?? 0)})`
+          : hasFragrances && activeFragrance
+            ? `${product.singleVolumeLabel ?? '15 ML'} — ${activeFragrance}`
+            : activeSize?.size ?? 'Standard';
       itemSubtotal = activePrice * qty;
       orderItem = {
         cartItemId: `direct-${product.id}-${chosenSize}`,
@@ -334,8 +360,66 @@ export function ProductDetailView({
             {product.desc}
           </p>
 
+          {/* Additive Refiller Selector (Empty Bottle Rs. 250 + Selected Perfume 5 ML Price) */}
+          {!product.isInteractiveDeal && hasFragranceOptions && activeFragranceOpt && (
+            <div className="mt-6 border border-[var(--color-brass)]/45 bg-[#f8f5ee] p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label
+                  htmlFor={`detail-fragrance-opt-${product.id}`}
+                  className="text-xs font-semibold tracking-wide text-[var(--color-obsidian)] uppercase"
+                >
+                  Choose Empty Bottle or Add 5 ML Perfume
+                </label>
+                <span className="text-xs font-bold text-[var(--color-brass)] tabular-nums">
+                  Total: {formatPKR(activePrice)}
+                </span>
+              </div>
+              <select
+                id={`detail-fragrance-opt-${product.id}`}
+                value={selectedFragranceIdx}
+                onChange={(e) => setSelectedFragranceIdx(Number(e.target.value))}
+                className="mt-2.5 h-11 w-full border border-[var(--color-hairline)] bg-white px-3 text-sm font-medium text-[var(--color-ink)] outline-none focus:border-[var(--color-brass)]"
+              >
+                {product.selectableFragranceOptions!.map((opt, idx) => {
+                  const extra = opt.extraPrice ?? 0;
+                  const bottle = product.price ?? 0;
+                  return (
+                    <option key={opt.name} value={idx}>
+                      {extra === 0
+                        ? `${opt.name} — ${formatPKR(bottle)}`
+                        : `${opt.name} (+${formatPKR(extra)} for 5 ML = ${formatPKR(bottle + extra)})`}
+                    </option>
+                  );
+                })}
+              </select>
+
+              <div className="mt-3 space-y-1 border-t border-[var(--color-hairline)] pt-2.5 text-xs">
+                <div className="flex justify-between text-[var(--color-ink-muted)]">
+                  <span>Empty 5 ML Refiller Bottle</span>
+                  <span className="font-medium tabular-nums">{formatPKR(product.price ?? 0)}</span>
+                </div>
+                <div className="flex justify-between text-[var(--color-ink-muted)]">
+                  <span>
+                    {(activeFragranceOpt.extraPrice ?? 0) === 0
+                      ? 'Perfume Fill (Empty Only)'
+                      : `5 ML ${activeFragranceOpt.name}`}
+                  </span>
+                  <span className="font-medium tabular-nums">
+                    {(activeFragranceOpt.extraPrice ?? 0) === 0
+                      ? 'Rs. 0'
+                      : `+${formatPKR(activeFragranceOpt.extraPrice ?? 0)}`}
+                  </span>
+                </div>
+                <div className="flex justify-between pt-1 font-semibold text-[var(--color-obsidian)]">
+                  <span>Total Per Unit</span>
+                  <span className="tabular-nums text-[var(--color-gold-deep)]">{formatPKR(activePrice)}</span>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Fixed-Volume Fragrance Name Selector (e.g. 15 ML Rs. 1,000) */}
-          {!product.isInteractiveDeal && hasFragrances && (
+          {!product.isInteractiveDeal && !hasFragranceOptions && hasFragrances && (
             <div className="mt-6 border border-[var(--color-brass)]/40 bg-[#f8f5ee] p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label
@@ -367,7 +451,7 @@ export function ProductDetailView({
           )}
 
           {/* Standard Variant Selector */}
-          {!product.isInteractiveDeal && !hasFragrances && hasSizes && (
+          {!product.isInteractiveDeal && !hasFragranceOptions && !hasFragrances && hasSizes && (
             <div className="mt-6">
               <p className="mb-2.5 text-xs font-semibold tracking-wide text-[var(--color-obsidian)] uppercase">
                 Select Size
