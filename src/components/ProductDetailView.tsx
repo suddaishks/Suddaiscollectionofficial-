@@ -1,7 +1,8 @@
-import { ArrowLeft, Check, Gift, MessageCircle, Minus, Plus, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, Check, Gift, MessageCircle, Minus, Plus, Share2, ShoppingBag } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { formatPKR, getCategoryLabel, getEligibleDealPerfumes, PRODUCTS, STORE_CONFIG } from '../data/products';
 import { CartItem, CustomerDetails, DealSelectionItem, Product, SavedOrder } from '../types';
+import { buildProductShareText, getProductShareUrl, resolvePublicAssetUrl } from '../utils/share';
 import { ProductCard } from './ProductCard';
 import { ProductVisual } from './ProductVisual';
 
@@ -10,9 +11,10 @@ interface ProductDetailViewProps {
   customer: CustomerDetails;
   onBack: () => void;
   onOpenDetail: (product: Product) => void;
-  onAddRegular: (product: Product, size: string, price: number, qty: number, buyNow?: boolean) => void;
+  onAddRegular: (product: Product, size: string, price: number, qty: number, buyNow?: boolean, img?: string) => void;
   onAddDeal: (product: Product, selectedItems: DealSelectionItem[], buyNow?: boolean) => void;
   onDirectOrder: (order: SavedOrder) => void;
+  onShare?: (product: Product) => void;
 }
 
 export function ProductDetailView({
@@ -23,9 +25,11 @@ export function ProductDetailView({
   onAddRegular,
   onAddDeal,
   onDirectOrder,
+  onShare,
 }: ProductDetailViewProps) {
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [selectedSizeIdx, setSelectedSizeIdx] = useState(0);
+  const [selectedColorIdx, setSelectedColorIdx] = useState(0);
   const [selectedFragranceIdx, setSelectedFragranceIdx] = useState(0);
   const [qty, setQty] = useState(1);
 
@@ -39,6 +43,7 @@ export function ProductDetailView({
   useEffect(() => {
     setSelectedImageIdx(0);
     setSelectedSizeIdx(0);
+    setSelectedColorIdx(0);
     setSelectedFragranceIdx(0);
     setQty(1);
     setDealPerfume1('102');
@@ -47,6 +52,9 @@ export function ProductDetailView({
     setCustomDealNote('');
     setDealError('');
   }, [product.id]);
+
+  const hasColors = Boolean(product.selectableColors && product.selectableColors.length > 0);
+  const activeColor = hasColors ? product.selectableColors![selectedColorIdx] : undefined;
 
   const hasFragranceOptions = Boolean(
     product.selectableFragranceOptions && product.selectableFragranceOptions.length > 0
@@ -69,6 +77,7 @@ export function ProductDetailView({
     hasFragranceOptions && activeFragranceOpt
       ? (product.price ?? 0) + (activeFragranceOpt.extraPrice ?? 0)
       : baseActivePrice;
+  const activeImage = product.images[selectedImageIdx] ?? product.images[0];
 
   const eligiblePerfumes = getEligibleDealPerfumes();
 
@@ -119,7 +128,7 @@ export function ProductDetailView({
         perfumeCost === 0
           ? `${activeFragranceOpt.name} (${formatPKR(bottleCost)})`
           : `${product.singleVolumeLabel ?? '5 ML Refiller'} + ${activeFragranceOpt.name} (Bottle ${formatPKR(bottleCost)} + 5 ML ${formatPKR(perfumeCost)})`;
-      onAddRegular(product, label, activePrice, qty, buyNow);
+      onAddRegular(product, label, activePrice, qty, buyNow, activeImage);
       return;
     }
 
@@ -129,12 +138,15 @@ export function ProductDetailView({
         `${product.singleVolumeLabel ?? '15 ML'} — ${activeFragrance}`,
         activePrice,
         qty,
-        buyNow
+        buyNow,
+        activeImage
       );
       return;
     }
 
-    onAddRegular(product, activeSize?.size ?? 'Standard', activePrice, qty, buyNow);
+    const baseSizeLabel = activeSize?.size ?? 'Standard';
+    const finalLabel = activeColor ? `${baseSizeLabel} · Color: ${activeColor}` : baseSizeLabel;
+    onAddRegular(product, finalLabel, activePrice, qty, buyNow, activeImage);
   };
 
   const buildDirectOrder = (): SavedOrder | null => {
@@ -184,7 +196,9 @@ export function ProductDetailView({
             : `${product.singleVolumeLabel ?? '5 ML Refiller'} + ${activeFragranceOpt.name} (Bottle ${formatPKR(product.price ?? 0)} + 5 ML ${formatPKR(activeFragranceOpt.extraPrice ?? 0)})`
           : hasFragrances && activeFragrance
             ? `${product.singleVolumeLabel ?? '15 ML'} — ${activeFragrance}`
-            : activeSize?.size ?? 'Standard';
+            : activeColor
+              ? `${activeSize?.size ?? 'Standard'} · Color: ${activeColor}`
+              : activeSize?.size ?? 'Standard';
       itemSubtotal = activePrice * qty;
       orderItem = {
         cartItemId: `direct-${product.id}-${chosenSize}`,
@@ -192,7 +206,7 @@ export function ProductDetailView({
         name: product.name,
         size: chosenSize,
         price: activePrice,
-        img: product.images[0],
+        img: activeImage,
         isAttarTemplate: product.isAttarTemplate,
         attarLabel: product.attarLabel,
         bottleTone: product.bottleTone,
@@ -221,6 +235,10 @@ export function ProductDetailView({
       });
     } else {
       msg += `1. ${orderItem.name} (${orderItem.size}) x ${orderItem.qty} = ${formatPKR(itemSubtotal)}\n`;
+    }
+    msg += `Product Link: ${getProductShareUrl(product.id)}\n`;
+    if (orderItem.img) {
+      msg += `Photo: ${resolvePublicAssetUrl(orderItem.img)}\n`;
     }
 
     msg += `\nSubtotal: ${formatPKR(itemSubtotal)}\n`;
@@ -320,9 +338,32 @@ export function ProductDetailView({
             )}
           </div>
 
-          <h1 className="mt-2 font-display text-3xl font-semibold leading-tight text-[var(--color-obsidian)] sm:text-4xl">
-            {product.name}
-          </h1>
+          <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
+            <h1 className="font-display text-3xl font-semibold leading-tight text-[var(--color-obsidian)] sm:text-4xl">
+              {product.name}
+            </h1>
+            <div className="flex shrink-0 items-center gap-2 pt-1">
+              {onShare && (
+                <button
+                  type="button"
+                  onClick={() => onShare(product)}
+                  className="inline-flex h-9 items-center gap-1.5 border border-[var(--color-hairline)] bg-white px-3 text-xs font-semibold text-[var(--color-gold-deep)] transition-colors hover:border-[var(--color-gold-deep)] hover:bg-[var(--color-stone-bg)]"
+                >
+                  <Share2 className="h-3.5 w-3.5" />
+                  <span>Share</span>
+                </button>
+              )}
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(buildProductShareText(product))}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-9 items-center gap-1.5 border border-[var(--color-whatsapp)]/30 bg-[#eefaf3] px-3 text-xs font-semibold text-[var(--color-whatsapp)] transition-colors hover:bg-[var(--color-whatsapp)] hover:text-white"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                <span>Share WhatsApp</span>
+              </a>
+            </div>
+          </div>
 
           {/* Price Display */}
           <div className="mt-4 flex flex-wrap items-baseline gap-4 border-b border-[var(--color-hairline)] pb-5">
@@ -447,6 +488,31 @@ export function ProductDetailView({
               <p className="mt-2 text-xs text-[var(--color-ink-muted)]">
                 Every perfume listed above is available in this same {product.singleVolumeLabel ?? '15 ML'} bottle for {formatPKR(activePrice)}.
               </p>
+            </div>
+          )}
+
+          {/* Color / Style Selector for Multi-Color Caps */}
+          {!product.isInteractiveDeal && !hasFragranceOptions && !hasFragrances && hasColors && (
+            <div className="mt-6">
+              <p className="mb-2.5 text-xs font-semibold tracking-wide text-[var(--color-obsidian)] uppercase">
+                Select Color / Design
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {product.selectableColors!.map((colorName, idx) => (
+                  <button
+                    key={colorName}
+                    type="button"
+                    onClick={() => setSelectedColorIdx(idx)}
+                    className={`border px-3.5 py-2 text-xs font-semibold transition-all ${
+                      selectedColorIdx === idx
+                        ? 'bg-gold-gradient border-[var(--color-gold-deep)] text-white shadow-[0_3px_10px_rgba(143,104,18,0.22)]'
+                        : 'border-[var(--color-hairline)] bg-white text-[var(--color-ink)] hover:border-[var(--color-gold-light)]'
+                    }`}
+                  >
+                    {colorName}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
@@ -606,7 +672,17 @@ export function ProductDetailView({
           <div className="mt-6 space-y-3">
             {product.priceOnRequest ? (
               <a
-                href={`https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(`Assalam-o-Alaikum Suddais Collection, please share the price and availability for: ${product.name}`)}`}
+                href={`https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
+                  [
+                    `Assalam-o-Alaikum Suddais Collection, please share the price and availability for:`,
+                    `${product.name}`,
+                    activeColor ? `Color / Style: ${activeColor}` : '',
+                    `Link: ${getProductShareUrl(product.id)}`,
+                    activeImage ? `Photo: ${resolvePublicAssetUrl(activeImage)}` : '',
+                  ]
+                    .filter(Boolean)
+                    .join('\n')
+                )}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-12 w-full items-center justify-center gap-2 bg-[var(--color-whatsapp)] px-6 text-sm font-semibold tracking-wide text-white transition-opacity duration-150 hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-whatsapp)]"
@@ -743,7 +819,8 @@ export function ProductDetailView({
                 key={rel.id}
                 product={rel}
                 onOpenDetail={onOpenDetail}
-                onAddToCart={(p, size, price) => onAddRegular(p, size, price, 1)}
+                onAddToCart={(p, size, price, img) => onAddRegular(p, size, price, 1, false, img)}
+                onShare={onShare}
               />
             ))}
           </div>

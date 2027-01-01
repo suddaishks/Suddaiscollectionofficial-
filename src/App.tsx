@@ -9,6 +9,7 @@ import { AboutView, ContactView } from './components/InfoViews';
 import { OrderConfirmationView } from './components/OrderConfirmationView';
 import { ProductCard } from './components/ProductCard';
 import { ProductDetailView } from './components/ProductDetailView';
+import { WinterSnowfall } from './components/WinterSnowfall';
 import {
   ACTIVE_OFFERS,
   CATEGORY_ITEMS,
@@ -27,6 +28,7 @@ import {
   SavedOrder,
   ViewMode,
 } from './types';
+import { shareProduct } from './utils/share';
 
 const CART_STORAGE_KEY = 'suddais_cart_v1';
 const ORDER_STORAGE_KEY = 'suddais_last_order_v1';
@@ -114,9 +116,30 @@ export default function App() {
   }, [gridMode]);
 
   useEffect(() => {
-    if (lastOrder) {
+    const syncFromUrl = () => {
+      const pid = new URLSearchParams(window.location.search).get('product');
+      if (pid) {
+        const matched = PRODUCTS.find((p) => String(p.id) === pid);
+        if (matched) {
+          setSelectedProduct(matched);
+          setActiveView('detail');
+          return true;
+        }
+      }
+      return false;
+    };
+
+    if (!syncFromUrl() && lastOrder) {
       setActiveView('thankyou');
     }
+
+    const onPopState = () => {
+      if (!syncFromUrl()) {
+        setActiveView('home');
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   // Show dismissible rotating offers notice once per session after 8s dwell
@@ -206,12 +229,27 @@ export default function App() {
     });
   };
 
+  const updateProductQueryUrl = (productId: number | null) => {
+    try {
+      const u = new URL(window.location.href);
+      if (productId !== null) {
+        u.searchParams.set('product', String(productId));
+      } else {
+        u.searchParams.delete('product');
+      }
+      window.history.replaceState(null, '', u.toString());
+    } catch {
+      // Ignore history API restrictions
+    }
+  };
+
   const handleNavigateHome = () => {
     localStorage.removeItem(ORDER_STORAGE_KEY);
     setLastOrder(null);
     setSearchQuery('');
     setActiveCategory('all');
     setActiveView('home');
+    updateProductQueryUrl(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -219,6 +257,7 @@ export default function App() {
     setActiveView('home');
     setActiveCategory(cat);
     setSearchQuery('');
+    updateProductQueryUrl(null);
     if (shouldScroll) {
       setTimeout(scrollToCatalog, 40);
     }
@@ -226,11 +265,13 @@ export default function App() {
 
   const handleNavigateView = (view: ViewMode) => {
     setActiveView(view);
+    if (view !== 'detail') updateProductQueryUrl(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleScrollToImpression = () => {
     setActiveView('home');
+    updateProductQueryUrl(null);
     setTimeout(() => {
       const el = document.getElementById('custom-impression');
       el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -241,11 +282,13 @@ export default function App() {
     savedScrollRef.current = window.scrollY;
     setSelectedProduct(product);
     setActiveView('detail');
+    updateProductQueryUrl(product.id);
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const handleBackFromDetail = () => {
     setActiveView('home');
+    updateProductQueryUrl(null);
     setTimeout(() => {
       window.scrollTo({ top: savedScrollRef.current, behavior: 'instant' });
     }, 20);
@@ -256,7 +299,8 @@ export default function App() {
     size: string,
     price: number,
     qty = 1,
-    buyNow = false
+    buyNow = false,
+    selectedImg?: string
   ) => {
     const cartItemId = `${product.id}-${size}`;
     const newItem: CartItem = {
@@ -265,7 +309,7 @@ export default function App() {
       name: product.name,
       size,
       price,
-      img: product.images[0],
+      img: selectedImg ?? product.images[0],
       isAttarTemplate: product.isAttarTemplate,
       attarLabel: product.attarLabel,
       bottleTone: product.bottleTone,
@@ -370,6 +414,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-[var(--color-alabaster)] text-[var(--color-ink)]">
+      <WinterSnowfall />
       <Header
         activeView={activeView}
         activeCategory={activeCategory}
@@ -632,9 +677,10 @@ export default function App() {
                       product={product}
                       compact={gridMode === 3 || gridMode === 4}
                       onOpenDetail={handleOpenDetail}
-                      onAddToCart={(p, size, price) =>
-                        handleAddRegularToCart(p, size, price, 1)
+                      onAddToCart={(p, size, price, img) =>
+                        handleAddRegularToCart(p, size, price, 1, false, img)
                       }
+                      onShare={(prod) => shareProduct(prod, showToast)}
                     />
                   ))}
                 </div>
@@ -655,6 +701,7 @@ export default function App() {
             onAddRegular={handleAddRegularToCart}
             onAddDeal={handleAddDealToCart}
             onDirectOrder={handleDirectWhatsAppOrder}
+            onShare={(prod) => shareProduct(prod, showToast)}
           />
         )}
 
@@ -693,14 +740,17 @@ export default function App() {
           const firstOpt = prod.selectableFragranceOptions?.[0];
           const basePrice = firstSize?.price ?? prod.price ?? 0;
           const price = firstOpt ? basePrice + (firstOpt.extraPrice ?? 0) : basePrice;
+          const firstColor = prod.selectableColors?.[0];
           const sizeLabel = firstOpt
             ? (firstOpt.extraPrice ?? 0) === 0
               ? `${firstOpt.name} (${formatPKR(basePrice)})`
               : `${prod.singleVolumeLabel ?? '5 ML Refiller'} + ${firstOpt.name}`
             : prod.selectableFragrances?.[0]
               ? `${prod.singleVolumeLabel ?? '15 ML'} — ${prod.selectableFragrances[0]}`
-              : firstSize?.size ?? 'Standard';
-          handleAddRegularToCart(prod, sizeLabel, price, 1, false);
+              : firstColor
+                ? `${firstSize?.size ?? 'Standard'} · Color: ${firstColor}`
+                : firstSize?.size ?? 'Standard';
+          handleAddRegularToCart(prod, sizeLabel, price, 1, false, prod.images[0]);
           showToast(`${prod.name} added`);
         }}
         onOpenProduct={handleOpenDetail}

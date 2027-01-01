@@ -83,3 +83,39 @@
 .animate-fade-in {
   animation: subtleFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+@keyframes winterSnowFall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--snow-opacity, 0.72);
+  }
+  50% {
+    transform: translate3d(var(--snow-sway, 18px), 48vh, 0) rotate(calc(var(--snow-spin, 180deg) * 0.5));
+  }
+  90% {
+    opacity: var(--snow-opacity, 0.72);
+  }
+  100% {
+    transform: translate3d(calc(var(--snow-sway, 18px) * -0.4), 106vh, 0) rotate(var(--snow-spin, 180deg));
+    opacity: 0;
+  }
+}
+
+.winter-snowflake-crystal {
+  position: absolute;
+  top: -3vh;
+  color: #82afd6;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.95)) drop-shadow(0 1px 2px rgba(60, 95, 130, 0.28));
+  will-change: transform, opacity;
+  animation: winterSnowFall var(--snow-duration, 13s) linear var(--snow-delay, 0s) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-snow-layer {
+    display: none;
+  }
+}
+

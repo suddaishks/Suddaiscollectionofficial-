@@ -1,13 +1,16 @@
+import { Share2 } from 'lucide-react';
 import { useState } from 'react';
 import { formatPKR, getCategoryLabel, STORE_CONFIG } from '../data/products';
 import { Product } from '../types';
+import { getProductShareUrl, resolvePublicAssetUrl } from '../utils/share';
 import { ProductVisual } from './ProductVisual';
 
 interface ProductCardProps {
   product: Product;
   compact?: boolean;
   onOpenDetail: (product: Product) => void;
-  onAddToCart: (product: Product, size: string, price: number) => void;
+  onAddToCart: (product: Product, size: string, price: number, img?: string) => void;
+  onShare?: (product: Product) => void;
 }
 
 export function ProductCard({
@@ -15,10 +18,15 @@ export function ProductCard({
   compact = false,
   onOpenDetail,
   onAddToCart,
+  onShare,
 }: ProductCardProps) {
   const [selectedSizeIndex, setSelectedSizeIndex] = useState(0);
+  const [selectedColorIdx, setSelectedColorIdx] = useState(0);
   const [selectedFragranceIdx, setSelectedFragranceIdx] = useState(0);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
+
+  const hasColors = Boolean(product.selectableColors && product.selectableColors.length > 0);
+  const selectedColor = hasColors ? product.selectableColors![selectedColorIdx] : undefined;
 
   const hasFragranceOptions = Boolean(
     product.selectableFragranceOptions && product.selectableFragranceOptions.length > 0
@@ -57,19 +65,32 @@ export function ProductCard({
         perfumeCost === 0
           ? `${selectedFragranceOpt.name} (${formatPKR(bottleCost)})`
           : `${product.singleVolumeLabel ?? '5 ML Refiller'} + ${selectedFragranceOpt.name} (Bottle ${formatPKR(bottleCost)} + 5 ML ${formatPKR(perfumeCost)})`;
-      onAddToCart(product, label, displayPrice);
+      onAddToCart(product, label, displayPrice, currentImage);
       return;
     }
     if (hasFragrances && selectedFragrance) {
       onAddToCart(
         product,
         `${product.singleVolumeLabel ?? '15 ML'} — ${selectedFragrance}`,
-        displayPrice
+        displayPrice,
+        currentImage
       );
       return;
     }
-    onAddToCart(product, currentSizeObj?.size ?? 'Standard', displayPrice);
+    const baseSizeLabel = currentSizeObj?.size ?? 'Standard';
+    const finalLabel = selectedColor ? `${baseSizeLabel} · Color: ${selectedColor}` : baseSizeLabel;
+    onAddToCart(product, finalLabel, displayPrice, currentImage);
   };
+
+  const askPriceText = [
+    `Assalam-o-Alaikum Suddais Collection, please share the price and availability for:`,
+    `${product.name}`,
+    selectedColor ? `Color / Style: ${selectedColor}` : '',
+    `Link: ${getProductShareUrl(product.id)}`,
+    currentImage ? `Photo: ${resolvePublicAssetUrl(currentImage)}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
 
   return (
     <article className="group flex h-full min-w-0 flex-col border border-[var(--color-hairline)] bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-gold-light)] hover:shadow-[0_12px_28px_rgba(153,112,20,0.14)]">
@@ -101,6 +122,24 @@ export function ProductCard({
           >
             {product.tag}
           </span>
+        )}
+
+        {/* Quick Share Button on Top-Right */}
+        {onShare && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onShare(product);
+            }}
+            aria-label={`Share ${product.name}`}
+            title="Share product link"
+            className={`absolute top-2 right-2 flex items-center justify-center rounded-full border border-[var(--color-gold-light)]/80 bg-white/95 text-[var(--color-gold-deep)] shadow-sm transition-colors hover:bg-[var(--color-gold-deep)] hover:text-white sm:top-2.5 sm:right-2.5 ${
+              compact ? 'h-6 w-6' : 'h-7 w-7 sm:h-8 sm:w-8'
+            }`}
+          >
+            <Share2 className={compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
+          </button>
         )}
 
         {/* Interactive multi-photo switcher dots on cards with 2+ images */}
@@ -155,10 +194,33 @@ export function ProductCard({
 
         {/* Pinned Bottom Price + Actions so every card bottom lines up identically */}
         <div
-          className={`mt-auto border-t border-[var(--color-hairline)] sm:space-y-3 sm:pt-3 ${
-            compact ? 'space-y-1.5 pt-1.5' : 'space-y-2.5 pt-2.5'
+          className={`mt-auto border-t border-[var(--color-hairline)] sm:space-y-2.5 sm:pt-3 ${
+            compact ? 'space-y-1.5 pt-1.5' : 'space-y-2 pt-2.5'
           }`}
         >
+          {/* Explicit Color / Style picker on multi-color products (e.g. Kufi caps) */}
+          {!product.isInteractiveDeal && hasColors && product.selectableColors!.length > 1 && (
+            <div>
+              <label htmlFor={`color-${product.id}`} className="sr-only">
+                Select color for {product.name}
+              </label>
+              <select
+                id={`color-${product.id}`}
+                value={selectedColorIdx}
+                onChange={(e) => setSelectedColorIdx(Number(e.target.value))}
+                className={`w-full border border-[var(--color-gold-light)]/80 bg-[#fcfaf4] font-medium text-[var(--color-obsidian)] outline-none transition-colors focus:border-[var(--color-brass)] sm:h-8 sm:px-2 sm:text-xs ${
+                  compact ? 'h-6 px-1 text-[9px]' : 'h-8 px-2 text-[11px]'
+                }`}
+              >
+                {product.selectableColors!.map((colorName, idx) => (
+                  <option key={colorName} value={idx}>
+                    Color: {colorName}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           {product.priceOnRequest ? (
             <div className="flex h-7 items-center justify-between sm:h-9">
               <span
@@ -302,7 +364,7 @@ export function ProductCard({
           <div className="flex items-center gap-1.5 sm:gap-2">
             {product.priceOnRequest ? (
               <a
-                href={`https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(`Assalam-o-Alaikum Suddais Collection, please share the price and availability for: ${product.name}`)}`}
+                href={`https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(askPriceText)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`inline-flex flex-1 items-center justify-center bg-[var(--color-whatsapp)] font-semibold tracking-wide text-white whitespace-nowrap transition-colors duration-150 hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-whatsapp)] sm:h-10 sm:px-3 sm:text-xs ${

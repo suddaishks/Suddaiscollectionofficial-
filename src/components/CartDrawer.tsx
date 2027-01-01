@@ -45,6 +45,29 @@ export function CartDrawer({
     trimmedPhone.length === 11 &&
     Boolean(trimmedAddress);
 
+  const resolveAsset = (imgPath?: string): string => {
+    if (!imgPath) return '';
+    if (/^https?:\/\//i.test(imgPath)) return imgPath;
+    if (typeof window === 'undefined') return imgPath;
+    try {
+      const cleanPath = window.location.pathname.replace(/index\.html$/i, '');
+      const dirPath = cleanPath.endsWith('/')
+        ? cleanPath
+        : cleanPath.slice(0, cleanPath.lastIndexOf('/') + 1);
+      return new URL(imgPath, `${window.location.origin}${dirPath}`).toString();
+    } catch {
+      return imgPath;
+    }
+  };
+
+  const resolveProductUrl = (productId: number): string => {
+    if (typeof window === 'undefined') return `?product=${productId}`;
+    const cleanPath = window.location.pathname.replace(/index\.html$/i, '');
+    const u = new URL(`${window.location.origin}${cleanPath}`);
+    u.searchParams.set('product', String(productId));
+    return u.toString();
+  };
+
   const buildOrderPayload = (orderRef: string): SavedOrder => {
     let msg = `NEW ORDER (${orderRef}) - SUDDAIS COLLECTION\n\n`;
     msg += `Customer Name: ${trimmedName}\n`;
@@ -64,6 +87,10 @@ export function CartDrawer({
         }
       } else {
         msg += `${idx + 1}. ${item.name} (${item.size}) x ${item.qty} = ${formatPKR(lineTotal)}\n`;
+      }
+      msg += `   Link: ${resolveProductUrl(item.productId)}\n`;
+      if (item.img) {
+        msg += `   Photo: ${resolveAsset(item.img)}\n`;
       }
     });
 
